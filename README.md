@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Real Rice Purity Test
 
-## Getting Started
+An independent tribute to the 1924 Rice Thresher survey: the classic 100-question Rice Purity Test plus clean, couples, gamer and campus editions, a stateless compare tool, and an opt-in anonymous score report.
 
-First, run the development server:
+Built with Next.js 16 (App Router, Cache Components, Partial Prerendering), React 19, TypeScript and Tailwind CSS v4.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Run locally
+
+```powershell
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```powershell
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open http://localhost:3000. For a production check:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm run build; if ($?) { npm run start }
+```
 
-## Learn More
+## Configuration
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local`. Every variable is optional; the site works without them.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for canonicals, sitemaps, OG and JSON-LD |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Contact address shown on the site (placeholder by default) |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL`, `KV_REST_API_TOKEN`) | Storage for anonymous score histograms. Without them the poll is accepted but not stored |
+| `RATE_LIMIT_SALT` | Secret for the hashed, daily-rotating rate-limit key |
+| `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_AD_SLOT_RESULT`, `NEXT_PUBLIC_AD_SLOT_GUIDE` | AdSense. Slots reserve fixed height and never sit above question 1 or beside questions 50 to 100 |
+| `NEXT_PUBLIC_CF_BEACON_TOKEN` | Cloudflare Web Analytics |
+| `NEXT_PUBLIC_GSC_VERIFICATION` | Search Console verification meta tag |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy
 
-## Deploy on Vercel
+- **Vercel (recommended):** import the repo, add the env vars, deploy. Add an Upstash Redis integration from the Marketplace to turn on the live averages.
+- **Any Node host:** `npm run build` then `npm run start` behind a reverse proxy. Static export is not supported because the app uses Cache Components, route handlers and a proxy.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+After the first deploy, submit `https://<domain>/sitemap.xml` (an index of `sitemap-core.xml`, `sitemap-guides.xml` and `sitemap-colleges.xml`) in Search Console and Bing Webmaster Tools.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project map
+
+| Path | What it is |
+|---|---|
+| `src/app/` | Routes: 15 blueprint pages, 4 campus editions, legal pages, `api/submit`, `api/stats`, `og`, sitemaps, robots, manifest |
+| `src/proxy.ts` | Returns a real 404 for unknown `/college/*` slugs before streaming starts |
+| `src/data/site.ts` | Page registry: paths, titles, descriptions, sitemap groups |
+| `src/data/quizzes/` | Question sets, tiers, categories and archetypes for every edition |
+| `src/components/quiz/` | Quiz engine, result card, radar, receipt, percentile, timeline |
+| `src/components/compare/` | Compare tool with hash-encoded links and Reveal Mode |
+| `src/lib/` | Scoring, share encoding, local storage, receipt canvas, stats, metadata helpers |
+| `docs/seo/` | SEO research, keyword clusters, meta copy, schema and linking strategy |
+
+## Privacy model
+
+Answers never leave the browser. Progress and history live in `localStorage` under `rpt:v1:`. Compare links put only the total and four category numbers after `#`, which browsers never send to the server. The optional poll sends a score, an age bracket and an optional major, nothing else.
