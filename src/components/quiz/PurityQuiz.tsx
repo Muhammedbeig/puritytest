@@ -82,6 +82,7 @@ export function PurityQuiz({ config }: { config: QuizConfig }) {
   );
 
   const calculate = () => {
+    if (countdown != null) return; // a reveal is already running
     const r = computeResult(config, readChecked());
     if (config.features.percentile && !stats) {
       fetch("/api/stats/")
@@ -199,7 +200,7 @@ export function PurityQuiz({ config }: { config: QuizConfig }) {
         <div className="max-w-3xl mx-auto flex flex-col gap-gutter-md sm:gap-gutter-lg">
           {streamer ? (
             <p className="rounded-lg bg-light-inverse-surface text-light-inverse-on-surface px-4 py-3 font-body text-body-sm">
-              Streamer Mode is on. Questions are blurred for your audience; hover or focus a row to read it privately. Your score
+              Streamer Mode is on. Questions are blurred on screen; hover or tab to a row to read just that one. Your score
               will be revealed with a 3-second countdown.
             </p>
           ) : null}
@@ -212,7 +213,7 @@ export function PurityQuiz({ config }: { config: QuizConfig }) {
             >
               {config.questions.map((q, i) => (
                 <li key={i} className="even:bg-light-surface-container-low/50">
-                  <label className="flex items-start gap-3 sm:gap-4 px-4 sm:px-6 py-3.5 min-h-12 hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer select-none [&:hover_.q-text]:filter-none [&:focus-within_.q-text]:filter-none">
+                  <label className="flex items-start gap-3 sm:gap-4 px-4 sm:px-6 py-3.5 min-h-12 hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer select-none q-row">
                     <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums pt-0.5 w-7 sm:w-8 shrink-0">
                       {String(i + 1).padStart(3, "0")}
                     </span>

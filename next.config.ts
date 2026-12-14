@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
   // Blueprint URLs all end in a slash (e.g. /score-meaning/).
   trailingSlash: true,
   poweredByHeader: false,
+  experimental: {
+    // Run Turbopack's loader/PostCSS workers as threads instead of child processes that talk over loopback TCP.
+    // Shared hosts (e.g. hPanel Node.js builds) block those local sockets and fail with ECONNREFUSED.
+    turbopackPluginRuntimeStrategy: "workerThreads",
+  },
   turbopack: {
     rules: {
       "*.css": {
